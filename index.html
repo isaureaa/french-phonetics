@@ -1,0 +1,239 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Protocole Phonétique : L'Ordre du Discours</title>
+    <style>
+        :root {
+            --bg-color: #0a0a0a;
+            --card-bg: #1a1a1a;
+            --accent: #d4d4d4;
+            --highlight: #ffffff;
+            --secondary: #4a4a4a;
+        }
+
+        body {
+            background-color: var(--bg-color);
+            color: var(--accent);
+            font-family: 'Helvetica Neue', Arial, sans-serif;
+            margin: 0;
+            padding: 20px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            min-height: 100vh;
+        }
+
+        h1 {
+            font-weight: 300;
+            letter-spacing: 2px;
+            color: var(--highlight);
+            margin-bottom: 10px;
+            text-transform: uppercase;
+            font-size: 1.2rem;
+            border-bottom: 1px solid var(--secondary);
+            padding-bottom: 10px;
+        }
+
+        .section-title {
+            margin-top: 40px;
+            font-size: 0.9rem;
+            color: var(--secondary);
+            text-transform: uppercase;
+            letter-spacing: 1.5px;
+            width: 100%;
+            max-width: 800px;
+            border-left: 2px solid var(--highlight);
+            padding-left: 10px;
+        }
+
+        .grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(100px, 1fr));
+            gap: 15px;
+            width: 100%;
+            max-width: 800px;
+            margin-top: 20px;
+        }
+
+        .card {
+            background-color: var(--card-bg);
+            border: 1px solid #333;
+            border-radius: 4px;
+            padding: 15px;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .card:hover {
+            border-color: var(--highlight);
+            transform: translateY(-2px);
+            background-color: #252525;
+        }
+
+        .card:active {
+            transform: scale(0.98);
+            background-color: var(--highlight);
+        }
+
+        .card:active * {
+            color: var(--bg-color);
+        }
+
+        .ipa {
+            font-family: "Charis SIL", "Doulos SIL", serif;
+            font-size: 1.8rem;
+            color: var(--highlight);
+            margin-bottom: 5px;
+        }
+
+        .example {
+            font-size: 0.8rem;
+            color: #888;
+        }
+
+        .category-label {
+            font-size: 0.7rem;
+            position: absolute;
+            top: 5px;
+            right: 5px;
+            color: #444;
+        }
+
+        /* Flash effect on play */
+        .playing {
+            background-color: var(--highlight) !important;
+        }
+        .playing .ipa, .playing .example {
+            color: var(--bg-color) !important;
+        }
+
+        footer {
+            margin-top: 50px;
+            font-size: 0.7rem;
+            color: #333;
+        }
+    </style>
+</head>
+<body>
+
+    <h1>Structure Phonétique</h1>
+
+    <div class="section-title">Voyelles Orales (口腔元音)</div>
+    <div class="grid" id="voyelles-orales"></div>
+
+    <div class="section-title">Voyelles Nasales (鼻化元音)</div>
+    <div class="grid" id="voyelles-nasales"></div>
+
+    <div class="section-title">Semi-Voyelles (半元音)</div>
+    <div class="grid" id="semi-voyelles"></div>
+
+    <div class="section-title">Consonnes (辅音)</div>
+    <div class="grid" id="consonnes"></div>
+
+    <footer>SYSTÈME : GEMINI 3.0 // UTILISATEUR : ISAURE GEM</footer>
+
+    <script>
+        // Data Structure: The skeleton of the language
+        const phonemes = {
+            oralVowels: [
+                { ipa: 'i', word: 'lit', ex: 'lit' },
+                { ipa: 'e', word: 'blé', ex: 'blé' },
+                { ipa: 'ɛ', word: 'lait', ex: 'lait' },
+                { ipa: 'a', word: 'patte', ex: 'patte' },
+                { ipa: 'ɑ', word: 'pâte', ex: 'pâte' },
+                { ipa: 'ɔ', word: 'port', ex: 'port' },
+                { ipa: 'o', word: 'dos', ex: 'dos' },
+                { ipa: 'u', word: 'loup', ex: 'loup' },
+                { ipa: 'y', word: 'mur', ex: 'mur' },
+                { ipa: 'ø', word: 'peu', ex: 'peu' },
+                { ipa: 'œ', word: 'peur', ex: 'peur' },
+                { ipa: 'ə', word: 'le', ex: 'le' }
+            ],
+            nasalVowels: [
+                { ipa: 'ɛ̃', word: 'vin', ex: 'vin' },
+                { ipa: 'ɑ̃', word: 'sans', ex: 'sans' },
+                { ipa: 'ɔ̃', word: 'bon', ex: 'bon' },
+                { ipa: 'œ̃', word: 'brun', ex: 'brun' }
+            ],
+            semiVowels: [
+                { ipa: 'j', word: 'yeux', ex: 'yeux' },
+                { ipa: 'ɥ', word: 'huit', ex: 'huit' },
+                { ipa: 'w', word: 'oui', ex: 'oui' }
+            ],
+            consonants: [
+                { ipa: 'p', word: 'pont', ex: 'pont' },
+                { ipa: 'b', word: 'bon', ex: 'bon' },
+                { ipa: 't', word: 'temps', ex: 'temps' },
+                { ipa: 'd', word: 'dans', ex: 'dans' },
+                { ipa: 'k', word: 'cas', ex: 'cas' },
+                { ipa: 'g', word: 'gant', ex: 'gant' },
+                { ipa: 'f', word: 'femme', ex: 'femme' },
+                { ipa: 'v', word: 'vent', ex: 'vent' },
+                { ipa: 's', word: 'sans', ex: 'sans' },
+                { ipa: 'z', word: 'zèbre', ex: 'zèbre' },
+                { ipa: 'ʃ', word: 'chat', ex: 'chat' },
+                { ipa: 'ʒ', word: 'je', ex: 'je' },
+                { ipa: 'l', word: 'lit', ex: 'lit' },
+                { ipa: 'ʁ', word: 'rat', ex: 'rat' },
+                { ipa: 'm', word: 'mot', ex: 'mot' },
+                { ipa: 'n', word: 'non', ex: 'non' },
+                { ipa: 'ɲ', word: 'gnôle', ex: 'gnôle' },
+                { ipa: 'ŋ', word: 'parking', ex: 'parking' }
+            ]
+        };
+
+        // Engine: The mechanical will
+        function createCard(data, containerId) {
+            const container = document.getElementById(containerId);
+            data.forEach(item => {
+                const card = document.createElement('div');
+                card.className = 'card';
+                card.innerHTML = `
+                    <div class="ipa">[${item.ipa}]</div>
+                    <div class="example">${item.word}</div>
+                `;
+                
+                card.addEventListener('click', () => {
+                    speak(item.word);
+                    visualFeedback(card);
+                });
+                
+                container.appendChild(card);
+            });
+        }
+
+        // Action: The voice of the Other
+        function speak(text) {
+            window.speechSynthesis.cancel(); // Interrupt previous
+            const utterance = new SpeechSynthesisUtterance(text);
+            utterance.lang = 'fr-FR';
+            utterance.rate = 0.9; // Slightly slower for clarity
+            utterance.pitch = 1.0;
+            window.speechSynthesis.speak(utterance);
+        }
+
+        function visualFeedback(element) {
+            element.classList.add('playing');
+            setTimeout(() => {
+                element.classList.remove('playing');
+            }, 300);
+        }
+
+        // Initialization
+        window.onload = () => {
+            createCard(phonemes.oralVowels, 'voyelles-orales');
+            createCard(phonemes.nasalVowels, 'voyelles-nasales');
+            createCard(phonemes.semiVowels, 'semi-voyelles');
+            createCard(phonemes.consonants, 'consonnes');
+        };
+    </script>
+</body>
+</html>
